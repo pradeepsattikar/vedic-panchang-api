@@ -44,6 +44,7 @@ class ProfileOut(_Model):
     festival_convention: str
     day_anchor: str
     festival_set: str
+    vikram_year_start: str
 
 
 class EngineOut(_Model):
@@ -138,6 +139,9 @@ class FestivalOut(_Model):
     sade_teen_muhurat: str | None = Field(
         None, description="'full' or 'half' on the Sade Teen (3 1/2) Muhurat days, else null"
     )
+    extended: bool = Field(
+        False, description="Extended festival: listed only with include_extended=true"
+    )
 
 
 class ShubhYogaOut(_Model):
@@ -179,9 +183,26 @@ class RequestContextOut(BaseModel):
     profile: str
 
 
+class SamvatsaraOut(_Model):
+    number: int = Field(description="1 = Prabhava ... 60 = Akshaya")
+    id: str
+    name: str
+
+
 class YearInfoOut(_Model):
-    vikram_samvat: int = Field(description="Begins at Chaitra Shukla Pratipada")
+    vikram_samvat: int = Field(
+        description="Begins at Chaitra Shukla Pratipada, or at Kartika Shukla Pratipada (the day "
+        "after Diwali) when vikram_year_start is 'kartika'"
+    )
+    vikram_year_start: str = Field(description="'chaitra' (North India) or 'kartika' (Maharashtra)")
     shaka_samvat: int = Field(description="Shalivahana Shaka; begins at Chaitra Shukla Pratipada")
+    vikram_samvatsara: SamvatsaraOut = Field(
+        description="North Indian year name: Jupiter (Barhaspatya) cycle at Mesha Sankranti, "
+        "for the Chaitradi Vikram year"
+    )
+    shaka_samvatsara: SamvatsaraOut = Field(
+        description="Maharashtrian / South Indian year name: fixed cycle on the Shaka year"
+    )
     ritu: str = Field(description="Vedic Ritu by lunar month")
     ayana: str = Field(description="Uttarayana (Sun in Makara..Mithuna, sidereal) or Dakshinayana")
 
