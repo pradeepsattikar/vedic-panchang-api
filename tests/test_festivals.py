@@ -213,6 +213,26 @@ def test_kalashtami_hidden_from_default_answer(festivals):
     assert not ids & {"kalashtami", "kalbhairav-jayanti"}
 
 
+# Vivah Panchami (added 2026-12-10): Margashirsha Shukla Panchami at sunrise. Drik Panchang 2026.
+VIVAH_PANCHAMI_DRIK = [
+    ("6167865", 2026, "2026-12-13"),  # Toronto
+    ("1273294", 2026, "2026-12-14"),  # New Delhi
+]
+
+
+@pytest.mark.parametrize(("city_id", "year", "expected"), VIVAH_PANCHAMI_DRIK)
+def test_vivah_panchami_is_margashirsha_shukla_panchami_at_sunrise(festivals, city_id, year, expected):
+    found = [f for f in festivals(year, city_id=city_id, include_extended="true") if f["festival_id"] == "vivah-panchami"]
+    assert [f["date"] for f in found] == [expected]
+    assert found[0]["tithi"]["id"] == "shukla-panchami"
+    assert found[0]["tithi"]["start"] < found[0]["tithi"]["end"]
+    assert found[0]["puja_times"] == []
+
+
+def test_vivah_panchami_hidden_from_default_answer(festivals):
+    assert "vivah-panchami" not in {f["festival_id"] for f in festivals(2026, city_id="6167865")}
+
+
 def test_shiv_jayanti_official_date_and_tithi(client):
     # Official (Maharashtra Government) date is fixed at 19 February; the Tithi date is
     # Phalguna Krishna Tritiya at sunrise: Pune 6 Mar 2026 (Tritiya 5 Mar 17:04 - 6 Mar 17:53 IST),

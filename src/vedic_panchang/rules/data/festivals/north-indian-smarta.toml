@@ -26,7 +26,7 @@
 #
 # Any change here MUST bump rule_version.
 
-rule_version = "2026.11.7"  # 2026-11-28: Kalabhairav Jayanti Nishita puja time
+rule_version = "2026.12.1"  # 2026-12-10: Vivah Panchami (extended)
 
 # ── Major festivals ────────────────────────────────────────────────────────────
 
@@ -374,6 +374,18 @@ short_name = "Gita Jayanti"
 category = "major"
 amanta_month = "margashirsha"
 tithi = 11
+kala = "sunrise"
+
+# Vivah Panchami (added 2026-12-10, founder; extended until the app has an icon): Ram–Sita wedding
+# anniversary, Margashirsha Shukla Panchami at sunrise (udaya tithi). Drik 2026: Toronto Dec 13, New Delhi Dec 14.
+[[lunar]]
+id = "vivah-panchami"
+extended = true
+name = "Vivah Panchami"
+short_name = "Vivah Pan."
+category = "major"
+amanta_month = "margashirsha"
+tithi = 5
 kala = "sunrise"
 
 # ── Ekadashi (Smarta: Ekadashi at sunrise; on two sunrises, the first day) ───────
