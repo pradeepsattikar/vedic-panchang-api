@@ -85,6 +85,11 @@ class LunarRule:
     # Kept on the Smarta Ekadashi fast day (the fast moves a day earlier when Dwadashi ends
     # before the parana sunrise). True for rules with an Ekadashi parana, and Bhishma Panchak.
     ekadashi_day: bool = False
+    # Kept a fixed number of days after another festival's day instead of by its own kala,
+    # e.g. Holi (Dhulandi) = the day after Holika Dahan, as Drik Panchang does. The Tithi
+    # reported stays this rule's own Tithi.
+    follows: str | None = None
+    day_offset: int = 0
 
 
 @dataclass(frozen=True)
@@ -161,6 +166,8 @@ def _lunar(raw: dict) -> LunarRule:
         sade_teen_muhurat=_sade_teen(raw),
         extended=bool(raw.get("extended", False)),
         ekadashi_day=bool(raw.get("ekadashi_day", "parana" in raw.get("puja", ()))),
+        follows=raw.get("follows"),
+        day_offset=int(raw.get("day_offset", 0)),
     )
 
 
@@ -222,4 +229,10 @@ def load_festival_set(set_id: str) -> FestivalSet:
     ids = [r.id for r in festival_set.lunar + festival_set.solar + festival_set.fixed]
     if len(ids) != len(set(ids)):
         raise ValueError(f"{set_id}: duplicate festival ids")
+    lunar_ids = {r.id for r in festival_set.lunar}
+    for rule in festival_set.lunar:
+        if rule.follows is not None and (rule.follows not in lunar_ids or rule.follows == rule.id):
+            raise ValueError(f"{rule.id}: follows must name another lunar festival")
+        if rule.follows is None and rule.day_offset:
+            raise ValueError(f"{rule.id}: day_offset on a lunar festival needs follows")
     return festival_set

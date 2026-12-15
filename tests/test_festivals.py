@@ -2,8 +2,8 @@
 
 Reference dates are New Delhi dates from published 2024-2026 festival calendars that
 follow the North Indian Smarta convention. Dates for other cities can correctly differ.
-Holika Dahan 2026 is excluded: published calendars disagree (2 vs 3 March), pending a
-Drik Panchang check.
+Holika Dahan and Holi 2026 are excluded here: Drik keeps New Delhi on 3/4 March but
+Mumbai, Pune and North America on 2/3 March (see tests/test_holi_drik.py).
 """
 
 import pytest
@@ -31,7 +31,7 @@ PUBLISHED_DELHI = {
         "chhath-puja": "2025-10-27",
     },
     2026: {
-        "makar-sankranti": "2026-01-14", "holi": "2026-03-04", "raksha-bandhan": "2026-08-28",
+        "makar-sankranti": "2026-01-14", "raksha-bandhan": "2026-08-28",
         "durga-ashtami": "2026-10-19", "maha-navami": "2026-10-20", "dussehra": "2026-10-20",
         "diwali": "2026-11-08", "naraka-chaturdashi": "2026-11-08",
         "govardhan-puja": "2026-11-09", "bhai-dooj": "2026-11-11",

@@ -15,7 +15,7 @@ parana Nov 21 12:28-2:40 PM (Gauna Nov 21).
 """
 
 import calendar
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 
 from vedic_panchang.astronomy.julian import from_jd
@@ -248,6 +248,30 @@ def _solar_occurrences(rule: SolarRule, events: tuple[Sankranti, ...], frames: D
     return result
 
 
+def _apply_follows(
+    occurrences: list[FestivalOccurrence], rules: tuple[LunarRule, ...]
+) -> list[FestivalOccurrence]:
+    """Move festivals kept relative to another (``follows``) to that festival's day + offset.
+
+    Each one is paired with the anchor occurrence closest to its own date (within 3 days).
+    Its Tithi and other fields stay as calculated for its own rule.
+    """
+    followers = {r.id: r for r in rules if r.follows is not None}
+    if not followers:
+        return occurrences
+    result = []
+    for occ in occurrences:
+        rule = followers.get(occ.festival_id)
+        if rule is not None:
+            anchors = [o.date for o in occurrences if o.festival_id == rule.follows]
+            near = [d for d in anchors if abs((d - occ.date).days) <= 3]
+            if near:
+                anchor = min(near, key=lambda d: abs((d - occ.date).days))
+                occ = replace(occ, date=anchor + timedelta(days=rule.day_offset))
+        result.append(occ)
+    return result
+
+
 def festivals_for_year(
     year: int, location: Location, profile: CalculationProfile, festival_set: FestivalSet
 ) -> tuple[FestivalOccurrence, ...]:
@@ -259,6 +283,7 @@ def festivals_for_year(
     occurrences: list[FestivalOccurrence] = []
     for rule in festival_set.lunar:
         occurrences += _lunar_occurrences(rule, instances, frames, profile)
+    occurrences = _apply_follows(occurrences, festival_set.lunar)
     claimed = {r.sign for r in festival_set.solar if r.sign is not None and r.replaces_sankranti}
     for rule in festival_set.solar:
         occurrences += _solar_occurrences(rule, events, frames, claimed, profile.ayanamsha)

@@ -18,6 +18,9 @@
 #
 # Fixed dates ([[fixed]]): month + day of the Gregorian calendar, e.g. a date set by a government.
 #
+# follows + day_offset (lunar): kept that many days after another lunar festival's day instead of
+#      by its own kala (Holi = Holika Dahan + 1). The Tithi shown stays the festival's own.
+#
 # extended: true = left out of answers unless the request asks for it (?include_extended=true).
 #      Used for festivals not yet shown in the app (founder, 2026-11-23: no app change for now;
 #      the printed Toronto Panchang asks for them).
@@ -26,7 +29,7 @@
 #
 # Any change here MUST bump rule_version.
 
-rule_version = "2026.12.1"  # 2026-12-10: Vivah Panchami (extended)
+rule_version = "2026.12.2"  # 2026-12-15: Holi = the day after Holika Dahan
 
 # ── Major festivals ────────────────────────────────────────────────────────────
 
@@ -76,6 +79,10 @@ category = "major"
 amanta_month = "phalguna"
 tithi = 16  # Chaitra Krishna Pratipada (Purnimanta)
 kala = "aparahna"
+# Drik Panchang: "The Holi/Dhulandi day when people play with colors is always next day of
+# Holika Dahan". Without this, Indian cities got a gap day in 2026 and 2027 (tester, 2026-12-15).
+follows = "holika-dahan"
+day_offset = 1
 
 [[lunar]]
 id = "chaitra-navratri"
