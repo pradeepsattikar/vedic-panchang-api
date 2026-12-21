@@ -18,6 +18,7 @@ import calendar
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 
+from vedic_panchang.astronomy import ephemeris as eph
 from vedic_panchang.astronomy.julian import from_jd
 from vedic_panchang.domain.festivals import muhurta
 from vedic_panchang.domain.festivals.calendar import (
@@ -37,6 +38,7 @@ from vedic_panchang.rules.festivals import (
     AdhikaPolicy,
     Category,
     FestivalSet,
+    Kala,
     LunarRule,
     SolarRule,
     TieBreak,
@@ -88,6 +90,12 @@ def _matches(rule: LunarRule, inst: TithiInstance) -> bool:
     return month.index not in rule.skip_amanta_months or month.is_adhika
 
 
+# A Tithi touching a kala for less than this does not count: our Tithi ends run 1-1.7 min later
+# than Drik's (CALCULATIONS.md, known differences). Drik Maha Navami New Delhi 2024-10-11:
+# Navami ends 10:59 AM on 12 Oct (Drik ~10:57), Madhyahna from 10:58 AM.
+_MIN_OVERLAP = 2.0 / 1440.0
+
+
 def _choose_day(rule: LunarRule, inst: TithiInstance, frames: DayFrames, ayanamsha) -> date | None:
     first = frames.local_date(inst.start_jd) - timedelta(days=1)
     last = frames.local_date(inst.end_jd) + timedelta(days=1)
@@ -110,7 +118,9 @@ def _choose_day(rule: LunarRule, inst: TithiInstance, frames: DayFrames, ayanams
             window = frames.window(frame, rule.kala)
             if window is not None:
                 share = coverage(window, inst.start_jd, inst.end_jd, bhadra)
-                if share > 0:
+                if share * (window[1] - window[0]) >= _MIN_OVERLAP or (
+                    window[0] == window[1] and share > 0
+                ):
                     scored.append((day, share))
         day += timedelta(days=1)
 
@@ -144,6 +154,25 @@ def _ekadashi_day(
     if starts_after_previous_sunrise and dwadashi.end_jd <= after.sunrise:
         return day - timedelta(days=1)
     return day
+
+
+_ROHINI = 3  # nakshatra index (0 = Ashwini)
+
+
+def _rohini_next_day(day: date, inst: TithiInstance, frames: DayFrames, ayanamsha) -> date:
+    """Janmashtami: move to the next day when it has Ashtami at sunrise and Rohini at Nishita.
+
+    Drik Panchang New Delhi: 2027-08-25 (Ashtami 8:24 PM 24 Aug - 7:19 PM 25 Aug, Rohini from
+    12:27 PM 25 Aug), 2030-08-21, 2032-08-28; otherwise the Nishita day (2024-08-26, 2025-08-15,
+    2028-08-13, 2031-08-09, 2033-08-17).
+    """
+    following = day + timedelta(days=1)
+    frame = frames.frame(following)
+    if frame is None or not inst.start_jd <= frame.sunrise < inst.end_jd:
+        return day
+    start, end = frames.window(frame, Kala.NISHITA)
+    moon = eph.sidereal_sun_moon((start + end) / 2, ayanamsha)[1]
+    return following if int(moon // (360 / 27)) == _ROHINI else day
 
 
 def _render(template: str, months: LunarMonths, month_system: str) -> str:
@@ -192,6 +221,8 @@ def _lunar_occurrences(rule, instances, frames, profile) -> list[FestivalOccurre
         following = instances[position + 1] if position + 1 < len(instances) else None
         if rule.ekadashi_day:
             day = _ekadashi_day(day, inst, following, frames)
+        if rule.rohini_next_day:
+            day = _rohini_next_day(day, inst, frames, profile.ayanamsha)
         result.append(
             FestivalOccurrence(
                 festival_id=rule.id,

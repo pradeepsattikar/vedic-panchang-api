@@ -139,4 +139,6 @@ def test_every_rule_names_known_muhurtas():
 
     festival_set = load_festival_set("north-indian-smarta")
     for rule in (*festival_set.lunar, *festival_set.solar):
-        assert set(rule.puja) <= set(RECIPES), (rule.id, rule.puja)
+        from vedic_panchang.domain.festivals.muhurta import recipe_of
+
+        assert {recipe_of(p)[1] for p in rule.puja} <= set(RECIPES), (rule.id, rule.puja)

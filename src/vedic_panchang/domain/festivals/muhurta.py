@@ -302,10 +302,13 @@ def _parana(ctx: Context) -> Span | None:
 def _punya_kaal(ctx: Context) -> Span | None:
     """Makar Sankranti: 40 ghatis from the Sun's ingress, in daylight.
 
-    Drik 2025-01-14: ingress 9:03 AM -> 9:03 AM-5:46 PM.
+    Drik 2025-01-14: ingress 9:03 AM -> 9:03 AM-5:46 PM. An ingress during the night gives
+    the whole next day: Drik New Delhi 2027-01-15, ingress 9:14 PM on 14 Jan -> 7:15 AM-5:46 PM.
     """
     if ctx.sankranti_jd is None:
         return None
+    if ctx.sankranti_jd < ctx.frame.sunrise:
+        return ctx.frame.sunrise, ctx.frame.sunset
     start = max(ctx.sankranti_jd, ctx.frame.sunrise)
     end = min(ctx.sankranti_jd + 40 * _GHATI, ctx.frame.sunset)
     return (start, end) if start < end else None
@@ -367,10 +370,18 @@ class PujaWindow:
     end: float
 
 
+def recipe_of(entry: str) -> tuple[str, str]:
+    """A rule's puja entry is a recipe name, or "id=recipe" to report a variant under a
+    shared id (e.g. "madhyahna=madhyahna_uncut" keeps the id the app labels)."""
+    name, _, recipe = entry.partition("=")
+    return name, recipe or name
+
+
 def puja_windows(recipes: tuple[str, ...], ctx: Context) -> tuple[PujaWindow, ...]:
     result = []
-    for name in recipes:
-        span = RECIPES[name](ctx)
+    for entry in recipes:
+        name, recipe = recipe_of(entry)
+        span = RECIPES[recipe](ctx)
         if span is not None:
             result.append(PujaWindow(name, span[0], span[1]))
     return tuple(result)

@@ -90,6 +90,9 @@ class LunarRule:
     # reported stays this rule's own Tithi.
     follows: str | None = None
     day_offset: int = 0
+    # Krishna Janmashtami (Smarta, as Drik Panchang): when the day after the Nishita-Ashtami
+    # day has Ashtami at sunrise and the Moon in Rohini at Nishita, keep that day instead.
+    rohini_next_day: bool = False
 
 
 @dataclass(frozen=True)
@@ -166,6 +169,7 @@ def _lunar(raw: dict) -> LunarRule:
         sade_teen_muhurat=_sade_teen(raw),
         extended=bool(raw.get("extended", False)),
         ekadashi_day=bool(raw.get("ekadashi_day", "parana" in raw.get("puja", ()))),
+        rohini_next_day=bool(raw.get("rohini_next_day", False)),
         follows=raw.get("follows"),
         day_offset=int(raw.get("day_offset", 0)),
     )
