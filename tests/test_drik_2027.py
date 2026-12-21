@@ -79,3 +79,9 @@ def test_puja_times_new_delhi_2027(festivals, festival_id, day, puja_id, start, 
     puja = _puja(festivals, NEW_DELHI, festival_id, day, puja_id)
     assert minutes_apart(puja["start"], f"{day}T{start}") <= 2, puja
     assert minutes_apart(puja["end"], f"{day}T{end}") <= 2, puja
+
+
+def test_chhath_follows_drik_in_north_america(festivals):
+    # Shashthi 10:01 AM 3 Nov - 12:07 PM 4 Nov (Toronto); Drik keeps 4 Nov (founder 2026-12-20).
+    assert _dates(festivals, TORONTO, 2027, "chhath-puja") == ["2027-11-04"]
+    assert _dates(festivals, NEW_DELHI, 2027, "chhath-puja") == ["2027-11-04"]

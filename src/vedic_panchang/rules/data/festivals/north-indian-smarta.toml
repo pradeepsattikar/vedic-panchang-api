@@ -363,7 +363,7 @@ short_name = "Chhath"
 category = "major"
 amanta_month = "kartika"
 tithi = 6
-kala = "sunset"
+kala = "sunrise"  # as Drik: Shashthi at sunrise (Toronto 2027-11-04; founder 2026-12-20)
 puja = ["sandhya_arghya", "usha_arghya"]
 
 [[lunar]]
